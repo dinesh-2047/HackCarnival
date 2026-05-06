@@ -1,0 +1,45 @@
+    const exportToExcel = () => {
+      let filteredTeams = teams;
+      if (statusFilter !== 'all') {
+        filteredTeams = teams.filter(t => t.status === statusFilter);
+      }
+      
+      if (filteredTeams.length === 0) {
+        showNotif(`No ${statusFilter} teams to export`, 'error');
+        return;
+      }
+
+      let rows = [];
+      rows.push(["Sequence No.", "Team Name", "Theme", "Project Idea", "Tech Stack", "1 Name", "1 Email", "1 Phone", "1 Github", "1 Linkedin", "2 Name", "2 Email", "2 Phone", "2 Github", "2 Linkedin", "3 Name", "3 Email", "3 Phone", "3 Github", "3 Linkedin", "4 Name", "4 Email", "4 Phone", "4 Github", "4 Linkedin"]);
+
+      let seqNo = 1;
+      filteredTeams.forEach(team => {
+        let row = [
+          seqNo++,
+          team.teamName || '',
+          team.theme || '',
+          team.projectIdea || '',
+          team.techStack || '',
+        ];
+        
+        for (let i = 0; i < 4; i++) {
+           const mem = team.members[i];
+           if (mem) {
+               row.push(mem.name || '', mem.email || '', mem.phone || '', mem.github || '', mem.linkedin || '');
+           } else {
+               row.push('', '', '', '', '');
+           }
+        }
+        
+        rows.push(row);
+      });
+
+      let csvContent = "data:text/csv;charset=utf-8," + rows.map(e => e.join(",")).join("\n");
+      const encodedUri = encodeURI(csvContent);
+      const link = document.createElement("a");
+      link.setAttribute("href", encodedUri);
+      link.setAttribute("download", `hack_carnival_${statusFilter}_teams.csv`);
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    };
